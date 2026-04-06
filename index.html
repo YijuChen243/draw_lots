@@ -6,404 +6,231 @@
 <title>課堂抽籤系統</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
   :root {
-    --bg: #ffffff;
-    --bg2: #f5f5f4;
-    --bg3: #eeede8;
-    --text: #1a1a18;
-    --text2: #6b6b68;
-    --border: rgba(0,0,0,0.12);
-    --border2: rgba(0,0,0,0.22);
-    --purple-bg: #EEEDFE;
-    --purple-text: #3C3489;
-    --purple-border: #7F77DD;
-    --danger-bg: #FCEBEB;
-    --danger-text: #A32D2D;
-    --danger-border: #E24B4A;
-    --radius-md: 8px;
-    --radius-lg: 12px;
+    --bg: #ffffff; --bg2: #f5f5f4; --bg3: #eeede8;
+    --text: #1a1a18; --text2: #6b6b68;
+    --border: rgba(0,0,0,0.12); --border2: rgba(0,0,0,0.22);
+    --purple-bg: #EEEDFE; --purple-text: #3C3489; --purple-border: #7F77DD;
+    --danger-bg: #FCEBEB; --danger-text: #A32D2D; --danger-border: #E24B4A;
+    --radius-md: 8px; --radius-lg: 12px;
   }
-
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #1c1c1a;
-      --bg2: #2a2a27;
-      --bg3: #333330;
-      --text: #f0ede8;
-      --text2: #9a9a96;
-      --border: rgba(255,255,255,0.12);
-      --border2: rgba(255,255,255,0.22);
-      --purple-bg: #26215C;
-      --purple-text: #CECBF6;
-      --purple-border: #7F77DD;
-      --danger-bg: #501313;
-      --danger-text: #F7C1C1;
-      --danger-border: #E24B4A;
+      --bg: #1c1c1a; --bg2: #2a2a27; --bg3: #333330;
+      --text: #f0ede8; --text2: #9a9a96;
+      --border: rgba(255,255,255,0.12); --border2: rgba(255,255,255,0.22);
+      --purple-bg: #26215C; --purple-text: #CECBF6; --purple-border: #7F77DD;
+      --danger-bg: #501313; --danger-text: #F7C1C1; --danger-border: #E24B4A;
     }
   }
-
-  body {
-    background: var(--bg3);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, 'Noto Sans TC', sans-serif;
-    min-height: 100vh;
-    padding: 1rem;
-  }
-
-  .app-wrap {
-    max-width: 560px;
-    margin: 0 auto;
-  }
-
-  h1 {
-    font-size: 20px;
-    font-weight: 500;
-    text-align: center;
-    margin-bottom: 1.25rem;
-    color: var(--text);
-  }
-
-  .card {
-    background: var(--bg);
-    border: 0.5px solid var(--border);
-    border-radius: var(--radius-lg);
-    padding: 1rem 1.25rem;
-    margin-bottom: 1rem;
-  }
-
-  .tabs {
-    display: flex;
-    border: 0.5px solid var(--border);
-    border-radius: var(--radius-md);
-    overflow: hidden;
-    margin-bottom: 1.25rem;
-    background: var(--bg);
-  }
-  .tab {
-    flex: 1;
-    padding: 9px 4px;
-    font-size: 13px;
-    background: none;
-    border: none;
-    cursor: pointer;
-    color: var(--text2);
-    transition: background 0.15s;
-  }
-  .tab.active {
-    background: var(--bg2);
-    color: var(--text);
-    font-weight: 500;
-  }
-
-  .section { display: none; }
-  .section.visible { display: block; }
-
-  input[type=text], input[type=number], textarea, select {
-    width: 100%;
-    padding: 8px 12px;
-    border: 0.5px solid var(--border2);
-    border-radius: var(--radius-md);
-    background: var(--bg);
-    color: var(--text);
-    font-size: 14px;
-    font-family: inherit;
-    outline: none;
-  }
-  input[type=text]:focus, input[type=number]:focus, textarea:focus {
-    border-color: var(--purple-border);
-    box-shadow: 0 0 0 2px rgba(127,119,221,0.2);
-  }
+  body { background: var(--bg3); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Noto Sans TC', sans-serif; min-height: 100vh; padding: 1rem; }
+  .app-wrap { max-width: 560px; margin: 0 auto; }
+  h1 { font-size: 20px; font-weight: 500; text-align: center; margin-bottom: 0.5rem; }
+  .sync-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 1.25rem; font-size: 13px; color: var(--text2); }
+  .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border2); flex-shrink: 0; transition: background 0.3s; }
+  .sync-dot.connected { background: #639922; }
+  .sync-dot.syncing { background: #EF9F27; animation: pulse 1s infinite; }
+  .sync-dot.error { background: #E24B4A; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.25} }
+  .card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1rem 1.25rem; margin-bottom: 1rem; }
+  .tabs { display: flex; border: 0.5px solid var(--border); border-radius: var(--radius-md); overflow: hidden; margin-bottom: 1.25rem; background: var(--bg); }
+  .tab { flex: 1; padding: 9px 4px; font-size: 13px; background: none; border: none; cursor: pointer; color: var(--text2); }
+  .tab.active { background: var(--bg2); color: var(--text); font-weight: 500; }
+  .section { display: none; } .section.visible { display: block; }
+  input[type=text], input[type=number], input[type=password], textarea { width: 100%; padding: 8px 12px; border: 0.5px solid var(--border2); border-radius: var(--radius-md); background: var(--bg); color: var(--text); font-size: 14px; font-family: inherit; outline: none; }
+  input[type=text]:focus, input[type=number]:focus, input[type=password]:focus, textarea:focus { border-color: var(--purple-border); box-shadow: 0 0 0 2px rgba(127,119,221,0.2); }
   textarea { resize: vertical; }
   input[type=number] { width: 70px; text-align: center; }
-
-  button {
-    padding: 8px 16px;
-    border: 0.5px solid var(--border2);
-    border-radius: var(--radius-md);
-    background: var(--bg);
-    color: var(--text);
-    font-size: 14px;
-    font-family: inherit;
-    cursor: pointer;
-    transition: background 0.15s, transform 0.1s;
-  }
+  button { padding: 8px 16px; border: 0.5px solid var(--border2); border-radius: var(--radius-md); background: var(--bg); color: var(--text); font-size: 14px; font-family: inherit; cursor: pointer; transition: background 0.15s, transform 0.1s; }
   button:hover { background: var(--bg2); }
   button:active { transform: scale(0.98); }
-  button.primary {
-    background: var(--purple-bg);
-    color: var(--purple-text);
-    border-color: var(--purple-border);
-    font-weight: 500;
-  }
-  button.danger {
-    color: var(--danger-text);
-    border-color: var(--danger-border);
-    background: var(--bg);
-  }
+  button.primary { background: var(--purple-bg); color: var(--purple-text); border-color: var(--purple-border); font-weight: 500; }
+  button.danger { color: var(--danger-text); border-color: var(--danger-border); }
   button.danger:hover { background: var(--danger-bg); }
   button.full { width: 100%; }
   button.large { padding: 12px; font-size: 16px; }
-
   .row { display: flex; gap: 8px; align-items: center; }
   .label { font-size: 14px; color: var(--text2); }
-
-  .class-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px 12px;
-    border: 0.5px solid var(--border);
-    border-radius: var(--radius-md);
-    margin-bottom: 8px;
-    cursor: pointer;
-    background: var(--bg);
-    transition: background 0.15s;
-  }
+  .class-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border: 0.5px solid var(--border); border-radius: var(--radius-md); margin-bottom: 8px; cursor: pointer; background: var(--bg); transition: background 0.15s; }
   .class-item:hover { background: var(--bg2); }
-  .class-item.active-class {
-    border: 1.5px solid var(--purple-border);
-    background: var(--purple-bg);
-  }
+  .class-item.active-class { border: 1.5px solid var(--purple-border); background: var(--purple-bg); }
   .class-item.active-class .ci-name { color: var(--purple-text); }
-  .ci-name { font-size: 14px; font-weight: 500; color: var(--text); }
+  .ci-name { font-size: 14px; font-weight: 500; }
   .ci-count { font-size: 12px; color: var(--text2); margin-top: 2px; }
-
-  .badge {
-    font-size: 11px;
-    padding: 2px 8px;
-    border-radius: 10px;
-    background: var(--purple-bg);
-    color: var(--purple-text);
-    font-weight: 500;
-  }
-
-  .tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    background: var(--bg2);
-    border: 0.5px solid var(--border);
-    border-radius: 20px;
-    padding: 3px 10px;
-    font-size: 13px;
-    color: var(--text2);
-  }
-
-  #result-card {
-    background: var(--bg2);
-    border-radius: var(--radius-lg);
-    border: 0.5px solid var(--border);
-    padding: 2rem;
-    text-align: center;
-    min-height: 130px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-    gap: 8px;
-    margin-bottom: 1rem;
-  }
-  .winner-name { font-size: 36px; font-weight: 500; color: var(--text); }
-  .winner-sub { font-size: 14px; color: var(--text2); }
-
-  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.25} }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 10px; background: var(--purple-bg); color: var(--purple-text); font-weight: 500; }
+  .tag { display: inline-flex; background: var(--bg2); border: 0.5px solid var(--border); border-radius: 20px; padding: 3px 10px; font-size: 13px; color: var(--text2); }
+  #result-card { background: var(--bg2); border-radius: var(--radius-lg); border: 0.5px solid var(--border); padding: 2rem; text-align: center; min-height: 130px; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 8px; margin-bottom: 1rem; }
+  .winner-name { font-size: 36px; font-weight: 500; }
   .spinning { animation: blink 0.1s linear infinite; }
-
   #history-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
-  #history-list li {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 13px;
-    padding: 8px 10px;
-    background: var(--bg2);
-    border-radius: var(--radius-md);
-  }
-
-  .sound-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 12px 0;
-    border-bottom: 0.5px solid var(--border);
-  }
+  #history-list li { display: flex; align-items: center; justify-content: space-between; font-size: 13px; padding: 8px 10px; background: var(--bg2); border-radius: var(--radius-md); }
+  .sound-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 0.5px solid var(--border); }
   .sound-row:last-of-type { border-bottom: none; }
-
   .toggle { position: relative; width: 42px; height: 24px; flex-shrink: 0; }
   .toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
-  .slider-t {
-    position: absolute; inset: 0;
-    background: var(--border2);
-    border-radius: 12px;
-    cursor: pointer;
-    transition: background 0.2s;
-  }
-  .slider-t:before {
-    content: '';
-    position: absolute;
-    width: 18px; height: 18px;
-    left: 3px; top: 3px;
-    background: white;
-    border-radius: 50%;
-    transition: transform 0.2s;
-  }
+  .slider-t { position: absolute; inset: 0; background: var(--border2); border-radius: 12px; cursor: pointer; transition: background 0.2s; }
+  .slider-t:before { content: ''; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px; background: white; border-radius: 50%; transition: transform 0.2s; }
   .toggle input:checked + .slider-t { background: var(--purple-border); }
   .toggle input:checked + .slider-t:before { transform: translateX(18px); }
-
-  input[type=range] {
-    width: 100%; height: 4px;
-    -webkit-appearance: none;
-    background: var(--border2);
-    border-radius: 2px;
-    border: none;
-    padding: 0;
-  }
-  input[type=range]::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    width: 18px; height: 18px;
-    border-radius: 50%;
-    background: var(--purple-border);
-    cursor: pointer;
-  }
-
-  .modal-overlay {
-    display: none;
-    position: fixed; inset: 0;
-    background: rgba(0,0,0,0.4);
-    z-index: 100;
-    align-items: center;
-    justify-content: center;
-  }
+  input[type=range] { width: 100%; height: 4px; -webkit-appearance: none; background: var(--border2); border-radius: 2px; border: none; padding: 0; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--purple-border); cursor: pointer; }
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 100; align-items: center; justify-content: center; }
   .modal-overlay.open { display: flex; }
-  .modal {
-    background: var(--bg);
-    border-radius: var(--radius-lg);
-    border: 0.5px solid var(--border);
-    padding: 1.5rem;
-    width: 90%;
-    max-width: 360px;
-  }
-
-  .no-data { font-size: 14px; color: var(--text2); text-align: center; padding: 2rem 0; }
-
-  @media (max-width: 480px) {
-    .tab { font-size: 12px; padding: 8px 2px; }
-  }
+  .modal { background: var(--bg); border-radius: var(--radius-lg); border: 0.5px solid var(--border); padding: 1.5rem; width: 90%; max-width: 380px; }
+  .no-data { font-size: 14px; color: var(--text2); text-align: center; padding: 2rem 0; width: 100%; }
+  .toast { position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg); font-size: 13px; padding: 8px 18px; border-radius: var(--radius-md); z-index: 200; opacity: 0; transition: opacity 0.3s; pointer-events: none; white-space: nowrap; }
+  .toast.show { opacity: 1; }
+  @media (max-width: 480px) { .tab { font-size: 12px; padding: 8px 2px; } }
 </style>
 </head>
 <body>
-<div class="app-wrap">
 
-  <h1>課堂抽籤系統</h1>
-
-  <div class="tabs">
-    <button class="tab active" onclick="switchTab('classes')">班級管理</button>
-    <button class="tab" onclick="switchTab('setup')">名單編輯</button>
-    <button class="tab" onclick="switchTab('draw')">抽籤</button>
-    <button class="tab" onclick="switchTab('history')">紀錄</button>
-    <button class="tab" onclick="switchTab('sound')">音效</button>
-  </div>
-
-  <!-- 班級管理 -->
-  <div id="tab-classes" class="section visible">
+<!-- 登入畫面 -->
+<div id="login-screen" style="display:none;">
+  <div style="max-width:360px;margin:3rem auto;">
     <div class="card">
-      <p class="label" style="margin-bottom:0.75rem;">新增班級</p>
-      <div class="row" style="margin-bottom:0;">
-        <input type="text" id="new-class-name" placeholder="例：高一甲" style="flex:1;">
-        <button class="primary" onclick="addClass()">新增</button>
+      <h1 style="margin-bottom:0.25rem;">課堂抽籤系統</h1>
+      <p style="font-size:13px;color:var(--text2);margin-bottom:1.25rem;text-align:center;">資料雲端同步，跨裝置使用</p>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <input type="text" id="login-email" placeholder="Email（例：teacher@school.edu.tw）" onkeydown="if(event.key==='Enter')loginOrRegister()">
+        <input type="password" id="login-password" placeholder="密碼（至少 6 位數）" onkeydown="if(event.key==='Enter')loginOrRegister()">
+        <button class="primary full" onclick="loginOrRegister()">登入 / 註冊</button>
+        <p style="font-size:12px;color:var(--text2);text-align:center;">第一次使用會自動建立帳號</p>
       </div>
-    </div>
-    <div id="class-list"></div>
-    <p class="no-data" id="no-class" style="display:none;">尚無班級，請新增第一個班級</p>
-  </div>
-
-  <!-- 名單編輯 -->
-  <div id="tab-setup" class="section">
-    <div class="card">
-      <div class="row" style="justify-content:space-between;margin-bottom:0.75rem;">
-        <span style="font-size:15px;font-weight:500;" id="editing-label">請先選擇班級</span>
-        <button class="primary" onclick="saveClass()" id="save-btn">儲存名單</button>
-      </div>
-      <p class="label" style="margin-bottom:0.5rem;font-size:13px;">每行一個名字，或用逗號、頓號分隔</p>
-      <textarea id="name-input" rows="12" placeholder="王小明&#10;李小華&#10;陳大文&#10;張美玲"></textarea>
-    </div>
-    <div style="display:flex;flex-wrap:wrap;gap:6px;" id="tags-area"></div>
-    <p id="count-label" class="label" style="margin-top:0.5rem;font-size:13px;"></p>
-  </div>
-
-  <!-- 抽籤 -->
-  <div id="tab-draw" class="section">
-    <div style="padding:10px 12px;background:var(--bg2);border-radius:var(--radius-md);display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;border:0.5px solid var(--border);">
-      <span class="label">目前班級</span>
-      <span style="font-size:14px;font-weight:500;" id="current-class-label">未選擇</span>
-    </div>
-    <div id="result-card">
-      <span class="label">按下按鈕開始抽籤</span>
-    </div>
-    <div class="row" style="margin-bottom:0.75rem;">
-      <span class="label">一次抽</span>
-      <input type="number" id="count-input" value="1" min="1" max="50">
-      <span class="label">人</span>
-    </div>
-    <label class="row" style="margin-bottom:1rem;cursor:pointer;">
-      <input type="checkbox" id="exclude-drawn" checked>
-      <span class="label">已抽到的不再重複</span>
-    </label>
-    <button class="full large primary" onclick="draw()">抽籤！</button>
-    <button class="full" onclick="resetDrawn()" style="margin-top:8px;">重置（所有人都可再抽）</button>
-  </div>
-
-  <!-- 紀錄 -->
-  <div id="tab-history" class="section">
-    <div class="row" style="justify-content:space-between;margin-bottom:1rem;">
-      <span style="font-size:15px;font-weight:500;">抽籤紀錄</span>
-      <button class="danger" onclick="clearHistory()">清除紀錄</button>
-    </div>
-    <ul id="history-list">
-      <li><span class="no-data" style="width:100%;">尚無紀錄</span></li>
-    </ul>
-  </div>
-
-  <!-- 音效 -->
-  <div id="tab-sound" class="section">
-    <div class="card">
-      <div class="sound-row">
-        <div><p style="font-size:14px;font-weight:500;">開啟音效</p><p style="font-size:12px;color:var(--text2);margin-top:2px;">抽籤過程播放音效</p></div>
-        <label class="toggle"><input type="checkbox" id="snd-enabled" checked><span class="slider-t"></span></label>
-      </div>
-      <div class="sound-row">
-        <div><p style="font-size:14px;font-weight:500;">滾動滴答聲</p><p style="font-size:12px;color:var(--text2);margin-top:2px;">抽籤轉動時的音效</p></div>
-        <label class="toggle"><input type="checkbox" id="snd-tick" checked><span class="slider-t"></span></label>
-      </div>
-      <div class="sound-row">
-        <div><p style="font-size:14px;font-weight:500;">得獎慶祝音</p><p style="font-size:12px;color:var(--text2);margin-top:2px;">抽中時的慶祝聲</p></div>
-        <label class="toggle"><input type="checkbox" id="snd-win" checked><span class="slider-t"></span></label>
-      </div>
-      <div class="sound-row" style="gap:12px;border-bottom:none;">
-        <span class="label" style="white-space:nowrap;">音量</span>
-        <input type="range" id="snd-vol" min="0" max="100" value="70" step="1" oninput="document.getElementById('vol-label').textContent=this.value">
-        <span style="font-size:14px;font-weight:500;min-width:28px;text-align:right;" id="vol-label">70</span>
-      </div>
-      <button class="full" onclick="testSound()" style="margin-top:0.75rem;">試聽音效</button>
+      <p id="login-error" style="font-size:13px;color:var(--danger-text);margin-top:0.75rem;display:none;"></p>
     </div>
   </div>
-
 </div>
 
-<!-- 確認 Modal -->
+<!-- 主畫面 -->
+<div id="main-screen" style="display:none;">
+  <div class="app-wrap">
+    <h1>課堂抽籤系統</h1>
+    <div class="sync-bar">
+      <div class="sync-dot syncing" id="sync-dot"></div>
+      <span id="sync-label">連線中...</span>
+      <span style="margin-left:auto;font-size:12px;" id="user-email-label"></span>
+      <button onclick="doLogout()" style="font-size:12px;padding:4px 10px;">登出</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('classes')">班級管理</button>
+      <button class="tab" onclick="switchTab('setup')">名單編輯</button>
+      <button class="tab" onclick="switchTab('draw')">抽籤</button>
+      <button class="tab" onclick="switchTab('history')">紀錄</button>
+      <button class="tab" onclick="switchTab('sound')">音效</button>
+    </div>
+
+    <div id="tab-classes" class="section visible">
+      <div class="card">
+        <p class="label" style="margin-bottom:0.75rem;">新增班級</p>
+        <div class="row">
+          <input type="text" id="new-class-name" placeholder="例：高一甲" style="flex:1;" onkeydown="if(event.key==='Enter')addClass()">
+          <button class="primary" onclick="addClass()">新增</button>
+        </div>
+      </div>
+      <div id="class-list"></div>
+      <p class="no-data" id="no-class" style="display:none;">尚無班級，請新增第一個班級</p>
+    </div>
+
+    <div id="tab-setup" class="section">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:0.75rem;">
+          <span style="font-size:15px;font-weight:500;" id="editing-label">請先選擇班級</span>
+          <button class="primary" onclick="saveClass()" id="save-btn">儲存名單</button>
+        </div>
+        <p class="label" style="margin-bottom:0.5rem;font-size:13px;">每行一個名字，或用逗號、頓號分隔</p>
+        <textarea id="name-input" rows="12" placeholder="王小明&#10;李小華&#10;陳大文&#10;張美玲"></textarea>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;" id="tags-area"></div>
+      <p id="count-label" class="label" style="margin-top:0.5rem;font-size:13px;"></p>
+    </div>
+
+    <div id="tab-draw" class="section">
+      <div style="padding:10px 12px;background:var(--bg2);border-radius:var(--radius-md);display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;border:0.5px solid var(--border);">
+        <span class="label">目前班級</span>
+        <span style="font-size:14px;font-weight:500;" id="current-class-label">未選擇</span>
+      </div>
+      <div id="result-card"><span class="label">按下按鈕開始抽籤</span></div>
+      <div class="row" style="margin-bottom:0.75rem;">
+        <span class="label">一次抽</span>
+        <input type="number" id="count-input" value="1" min="1" max="50">
+        <span class="label">人</span>
+      </div>
+      <label class="row" style="margin-bottom:1rem;cursor:pointer;">
+        <input type="checkbox" id="exclude-drawn" checked>
+        <span class="label">已抽到的不再重複</span>
+      </label>
+      <button class="full large primary" onclick="draw()">抽籤！</button>
+      <button class="full" onclick="resetDrawn()" style="margin-top:8px;">重置（所有人都可再抽）</button>
+    </div>
+
+    <div id="tab-history" class="section">
+      <div class="row" style="justify-content:space-between;margin-bottom:1rem;">
+        <span style="font-size:15px;font-weight:500;">抽籤紀錄</span>
+        <button class="danger" onclick="clearHistory()">清除紀錄</button>
+      </div>
+      <ul id="history-list"><li><span class="no-data">尚無紀錄</span></li></ul>
+    </div>
+
+    <div id="tab-sound" class="section">
+      <div class="card">
+        <div class="sound-row">
+          <div><p style="font-size:14px;font-weight:500;">開啟音效</p><p style="font-size:12px;color:var(--text2);margin-top:2px;">抽籤過程播放音效</p></div>
+          <label class="toggle"><input type="checkbox" id="snd-enabled" checked><span class="slider-t"></span></label>
+        </div>
+        <div class="sound-row">
+          <div><p style="font-size:14px;font-weight:500;">滾動滴答聲</p><p style="font-size:12px;color:var(--text2);margin-top:2px;">抽籤轉動時的音效</p></div>
+          <label class="toggle"><input type="checkbox" id="snd-tick" checked><span class="slider-t"></span></label>
+        </div>
+        <div class="sound-row">
+          <div><p style="font-size:14px;font-weight:500;">得獎慶祝音</p><p style="font-size:12px;color:var(--text2);margin-top:2px;">抽中時的慶祝聲</p></div>
+          <label class="toggle"><input type="checkbox" id="snd-win" checked><span class="slider-t"></span></label>
+        </div>
+        <div class="sound-row" style="gap:12px;border-bottom:none;">
+          <span class="label" style="white-space:nowrap;">音量</span>
+          <input type="range" id="snd-vol" min="0" max="100" value="70" step="1" oninput="document.getElementById('vol-label').textContent=this.value">
+          <span style="font-size:14px;font-weight:500;min-width:28px;text-align:right;" id="vol-label">70</span>
+        </div>
+        <button class="full" onclick="testSound()" style="margin-top:0.75rem;">試聽音效</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="modal-overlay">
   <div class="modal">
     <p style="font-size:16px;font-weight:500;margin-bottom:0.75rem;" id="modal-title">確認</p>
     <p style="font-size:14px;color:var(--text2);margin-bottom:1.25rem;" id="modal-msg"></p>
     <div class="row">
       <button class="full" onclick="closeModal()">取消</button>
-      <button class="full danger" onclick="confirmModal()" id="modal-ok">確認</button>
+      <button class="full danger" onclick="confirmModal()">確認</button>
     </div>
   </div>
 </div>
 
-<script>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, doc, setDoc, onSnapshot, collection, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyD63QHwiAKyYySPTZysY1yogCkjwHGZNX8",
+  authDomain: "classroom-lottery.firebaseapp.com",
+  projectId: "classroom-lottery",
+  storageBucket: "classroom-lottery.firebasestorage.app",
+  messagingSenderId: "100958995507",
+  appId: "1:100958995507:web:684d232df05ef666150f46"
+};
+
+const fbApp = initializeApp(firebaseConfig);
+const auth = getAuth(fbApp);
+const db = getFirestore(fbApp);
+
+let currentUser = null;
 let classes = {};
 let currentClass = null;
 let students = [];
@@ -412,76 +239,94 @@ let history = [];
 let spinning = false;
 let modalCb = null;
 let audioCtx = null;
+let unsubClasses = null;
+let unsubHistory = null;
 
-function getCtx() {
-  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  return audioCtx;
+function setSyncStatus(s, label) {
+  document.getElementById('sync-dot').className = 'sync-dot ' + s;
+  document.getElementById('sync-label').textContent = label;
 }
 
-function getVol() { return parseInt(document.getElementById('snd-vol').value) / 100; }
+onAuthStateChanged(auth, user => {
+  if (user) {
+    currentUser = user;
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('main-screen').style.display = 'block';
+    document.getElementById('user-email-label').textContent = user.email;
+    setSyncStatus('syncing', '同步中...');
+    listenData();
+  } else {
+    currentUser = null;
+    document.getElementById('login-screen').style.display = 'block';
+    document.getElementById('main-screen').style.display = 'none';
+    if (unsubClasses) { unsubClasses(); unsubClasses = null; }
+    if (unsubHistory) { unsubHistory(); unsubHistory = null; }
+    classes = {}; currentClass = null; students = []; drawnSet = new Set(); history = [];
+  }
+});
 
-function playTick() {
-  if (!document.getElementById('snd-enabled').checked) return;
-  if (!document.getElementById('snd-tick').checked) return;
+window.loginOrRegister = async function() {
+  const email = document.getElementById('login-email').value.trim();
+  const pw = document.getElementById('login-password').value;
+  const errEl = document.getElementById('login-error');
+  errEl.style.display = 'none';
+  if (!email || !pw) { showLoginError('請輸入 Email 和密碼'); return; }
   try {
-    const ctx = getCtx();
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.connect(g); g.connect(ctx.destination);
-    o.frequency.value = 700 + Math.random() * 500;
-    g.gain.setValueAtTime(0.15 * getVol(), ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.06);
-    o.start(); o.stop(ctx.currentTime + 0.06);
-  } catch(e) {}
+    await signInWithEmailAndPassword(auth, email, pw);
+  } catch(e) {
+    if (['auth/user-not-found','auth/invalid-credential','auth/invalid-email'].includes(e.code)) {
+      try {
+        await createUserWithEmailAndPassword(auth, email, pw);
+        showToast('帳號建立成功，已自動登入！');
+      } catch(e2) { showLoginError(friendlyErr(e2.code)); }
+    } else { showLoginError(friendlyErr(e.code)); }
+  }
+};
+
+function friendlyErr(code) {
+  return { 'auth/wrong-password':'密碼錯誤', 'auth/weak-password':'密碼至少 6 個字元', 'auth/email-already-in-use':'此 Email 已註冊，請直接登入', 'auth/too-many-requests':'嘗試次數過多，請稍後再試' }[code] || '登入失敗，請確認帳號密碼';
+}
+function showLoginError(msg) { const e = document.getElementById('login-error'); e.textContent = msg; e.style.display = 'block'; }
+
+window.doLogout = async function() { await signOut(auth); };
+
+function listenData() {
+  const uid = currentUser.uid;
+  unsubClasses = onSnapshot(collection(db, 'users', uid, 'classes'), snap => {
+    classes = {};
+    snap.forEach(d => { classes[d.id] = d.data(); });
+    renderClassList();
+    if (currentClass && classes[currentClass]) {
+      students = [...(classes[currentClass].students || [])];
+      document.getElementById('name-input').value = students.join('\n');
+      renderTags();
+    }
+    setSyncStatus('connected', '已同步');
+  }, () => setSyncStatus('error', '同步失敗'));
+
+  unsubHistory = onSnapshot(doc(db, 'users', uid, 'data', 'history'), snap => {
+    history = snap.exists() ? (snap.data().list || []) : [];
+    renderHistory();
+  });
 }
 
-function playWin() {
-  if (!document.getElementById('snd-enabled').checked) return;
-  if (!document.getElementById('snd-win').checked) return;
-  try {
-    const ctx = getCtx();
-    [523, 659, 784, 1047].forEach((f, i) => {
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.connect(g); g.connect(ctx.destination);
-      o.type = 'sine'; o.frequency.value = f;
-      const t = ctx.currentTime + i * 0.13;
-      g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(0.22 * getVol(), t + 0.04);
-      g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
-      o.start(t); o.stop(t + 0.3);
-    });
-  } catch(e) {}
+async function saveClassToDb(name, data) {
+  setSyncStatus('syncing', '儲存中...');
+  await setDoc(doc(db, 'users', currentUser.uid, 'classes', name), data);
+}
+async function deleteClassFromDb(name) {
+  await deleteDoc(doc(db, 'users', currentUser.uid, 'classes', name));
+}
+async function saveHistoryToDb() {
+  await setDoc(doc(db, 'users', currentUser.uid, 'data', 'history'), { list: history.slice(0, 100) });
 }
 
-function testSound() {
-  if (!document.getElementById('snd-enabled').checked) { alert('請先開啟音效'); return; }
-  playTick(); setTimeout(playTick, 80); setTimeout(playTick, 160); setTimeout(playWin, 350);
-}
-
-function load() {
-  try {
-    const d = localStorage.getItem('lc_classes');
-    if (d) classes = JSON.parse(d);
-    const h = localStorage.getItem('lc_history');
-    if (h) history = JSON.parse(h);
-    const cc = localStorage.getItem('lc_current');
-    if (cc && classes[cc]) { currentClass = cc; students = [...classes[cc].students]; }
-  } catch(e) {}
-}
-
-function save() {
-  try {
-    localStorage.setItem('lc_classes', JSON.stringify(classes));
-    localStorage.setItem('lc_history', JSON.stringify(history));
-    if (currentClass) localStorage.setItem('lc_current', currentClass);
-  } catch(e) {}
-}
-
-function switchTab(tab) {
-  const tabs = ['classes', 'setup', 'draw', 'history', 'sound'];
-  document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', tabs[i] === tab));
+window.switchTab = function(tab) {
+  const tabs = ['classes','setup','draw','history','sound'];
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', tabs[i]===tab));
   document.querySelectorAll('.section').forEach(s => s.classList.remove('visible'));
-  document.getElementById('tab-' + tab).classList.add('visible');
-}
+  document.getElementById('tab-'+tab).classList.add('visible');
+};
 
 function renderClassList() {
   const list = document.getElementById('class-list');
@@ -489,13 +334,10 @@ function renderClassList() {
   document.getElementById('no-class').style.display = keys.length ? 'none' : 'block';
   list.innerHTML = keys.map(k => {
     const active = k === currentClass;
-    return `<div class="class-item${active ? ' active-class' : ''}" onclick="selectClass('${esc(k)}')">
-      <div>
-        <div class="ci-name">${k}</div>
-        <div class="ci-count">${classes[k].students.length} 位學生</div>
-      </div>
+    return `<div class="class-item${active?' active-class':''}" onclick="selectClass('${esc(k)}')">
+      <div><div class="ci-name">${k}</div><div class="ci-count">${(classes[k].students||[]).length} 位學生</div></div>
       <div style="display:flex;gap:8px;align-items:center;">
-        ${active ? '<span class="badge">使用中</span>' : ''}
+        ${active?'<span class="badge">使用中</span>':''}
         <button onclick="event.stopPropagation();editClass('${esc(k)}')">編輯</button>
         <button class="danger" onclick="event.stopPropagation();deleteClass('${esc(k)}')">刪除</button>
       </div>
@@ -505,33 +347,32 @@ function renderClassList() {
 
 function esc(s) { return s.replace(/\\/g,'\\\\').replace(/'/g,"\\'"); }
 
-function addClass() {
+window.addClass = async function() {
   const inp = document.getElementById('new-class-name');
   const name = inp.value.trim();
   if (!name) { inp.focus(); return; }
-  if (classes[name]) { alert('班級名稱已存在'); return; }
-  classes[name] = { students: [] };
+  if (classes[name]) { showToast('班級名稱已存在'); return; }
   inp.value = '';
-  save(); renderClassList();
+  await saveClassToDb(name, { students: [] });
   selectClass(name);
   switchTab('setup');
-}
+};
 
-function selectClass(name) {
+window.selectClass = function(name) {
   currentClass = name;
-  students = [...(classes[name].students || [])];
+  students = [...(classes[name]?.students || [])];
   drawnSet = new Set();
   document.getElementById('editing-label').textContent = '編輯：' + name;
   document.getElementById('current-class-label').textContent = name;
   document.getElementById('name-input').value = students.join('\n');
-  renderTags(); renderClassList(); save();
-}
+  renderTags(); renderClassList();
+};
 
-function editClass(name) { selectClass(name); switchTab('setup'); }
+window.editClass = function(name) { selectClass(name); switchTab('setup'); };
 
-function deleteClass(name) {
-  showModal('確認刪除', `確定要刪除「${name}」班級嗎？`, () => {
-    delete classes[name];
+window.deleteClass = function(name) {
+  showModal('確認刪除', `確定要刪除「${name}」班級嗎？`, async () => {
+    await deleteClassFromDb(name);
     if (currentClass === name) {
       currentClass = null; students = [];
       document.getElementById('editing-label').textContent = '請先選擇班級';
@@ -539,51 +380,48 @@ function deleteClass(name) {
       document.getElementById('name-input').value = '';
       renderTags();
     }
-    save(); renderClassList();
   });
-}
+};
 
-function saveClass() {
-  if (!currentClass) { alert('請先在「班級管理」選擇或新增班級'); return; }
+window.saveClass = async function() {
+  if (!currentClass) { showToast('請先選擇或新增班級'); return; }
   const raw = document.getElementById('name-input').value;
   const names = raw.split(/[\n,，、]+/).map(n => n.trim()).filter(n => n.length > 0);
   students = [...new Set(names)];
-  classes[currentClass].students = students;
   drawnSet = new Set();
-  save(); renderTags(); renderClassList();
+  await saveClassToDb(currentClass, { students });
+  renderTags();
   const btn = document.getElementById('save-btn');
   btn.textContent = '已儲存 ✓';
   setTimeout(() => btn.textContent = '儲存名單', 1500);
-}
+  showToast('名單已同步到雲端');
+};
 
 function renderTags() {
-  const area = document.getElementById('tags-area');
-  area.innerHTML = students.map((name, i) =>
-    `<div class="tag" style="opacity:${drawnSet.has(name) ? 0.4 : 1}">${i+1}. ${name}</div>`
-  ).join('');
+  document.getElementById('tags-area').innerHTML = students.map((n,i) =>
+    `<div class="tag" style="opacity:${drawnSet.has(n)?0.4:1}">${i+1}. ${n}</div>`).join('');
   document.getElementById('count-label').textContent = students.length
     ? `共 ${students.length} 位，已抽 ${drawnSet.size} 位，剩 ${students.length - drawnSet.size} 位` : '';
 }
 
-function draw() {
+window.draw = function() {
   if (spinning) return;
-  if (!currentClass) { alert('請先在「班級管理」選擇班級'); return; }
-  if (!students.length) { alert('目前班級沒有學生，請先在「名單編輯」儲存名單'); return; }
+  if (!currentClass) { showToast('請先選擇班級'); return; }
+  if (!students.length) { showToast('目前班級沒有學生，請先儲存名單'); return; }
   const exclude = document.getElementById('exclude-drawn').checked;
   const pool = exclude ? students.filter(s => !drawnSet.has(s)) : [...students];
-  const count = Math.min(parseInt(document.getElementById('count-input').value) || 1, pool.length);
-  if (!pool.length) { alert('所有人都已抽過了！請按「重置」再抽。'); return; }
+  const count = Math.min(parseInt(document.getElementById('count-input').value)||1, pool.length);
+  if (!pool.length) { showToast('所有人都已抽過！請按重置'); return; }
   spinning = true;
   const card = document.getElementById('result-card');
   card.innerHTML = '<span class="spinning winner-name" id="spin-text">抽籤中...</span>';
   let tick = 0;
   const iv = setInterval(() => {
-    const fake = pool[Math.floor(Math.random() * pool.length)];
-    document.getElementById('spin-text').textContent = fake;
+    document.getElementById('spin-text').textContent = pool[Math.floor(Math.random()*pool.length)];
     playTick();
     if (++tick > 22) {
       clearInterval(iv);
-      const winners = pool.sort(() => Math.random() - 0.5).slice(0, count);
+      const winners = [...pool].sort(()=>Math.random()-0.5).slice(0,count);
       if (exclude) winners.forEach(w => drawnSet.add(w));
       spinning = false;
       showWinners(winners);
@@ -592,65 +430,104 @@ function draw() {
       setTimeout(playWin, 80);
     }
   }, 70);
-}
+};
 
 function showWinners(winners) {
   const card = document.getElementById('result-card');
   if (winners.length === 1) {
     const idx = students.indexOf(winners[0]) + 1;
-    card.innerHTML = `<div class="winner-name">${winners[0]}</div><div class="winner-sub">座號 ${idx}　${currentClass}</div>`;
+    card.innerHTML = `<div class="winner-name">${winners[0]}</div><div class="label">座號 ${idx}　${currentClass}</div>`;
   } else {
-    card.innerHTML = `<div class="winner-sub" style="margin-bottom:12px;">抽中 ${winners.length} 位</div>` +
-      winners.map(w => `<div style="font-size:22px;font-weight:500;margin:4px 0;">${students.indexOf(w)+1}. ${w}</div>`).join('');
+    card.innerHTML = `<div class="label" style="margin-bottom:12px;">抽中 ${winners.length} 位</div>` +
+      winners.map(w=>`<div style="font-size:22px;font-weight:500;margin:4px 0;">${students.indexOf(w)+1}. ${w}</div>`).join('');
   }
 }
 
-function addHistory(winners) {
+async function addHistory(winners) {
   const now = new Date();
-  const time = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+  const time = now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');
   history.unshift({ time, winners, cls: currentClass });
-  save(); renderHistory();
+  await saveHistoryToDb();
 }
 
 function renderHistory() {
   const list = document.getElementById('history-list');
-  if (!history.length) {
-    list.innerHTML = '<li><span class="no-data" style="width:100%;">尚無紀錄</span></li>'; return;
-  }
-  list.innerHTML = history.slice(0, 50).map((h, i) => `
+  if (!history.length) { list.innerHTML = '<li><span class="no-data">尚無紀錄</span></li>'; return; }
+  list.innerHTML = history.slice(0,50).map((h,i) => `
     <li>
       <div>
         <div style="color:var(--text);">${h.winners.join('、')}</div>
-        <div style="font-size:12px;color:var(--text2);margin-top:2px;">${h.cls || ''}</div>
+        <div style="font-size:12px;color:var(--text2);margin-top:2px;">${h.cls||''}</div>
       </div>
       <div style="display:flex;gap:6px;align-items:center;flex-shrink:0;">
-        <span class="badge">第 ${history.length - i} 次</span>
+        <span class="badge">第 ${history.length-i} 次</span>
         <span style="font-size:12px;color:var(--text2);">${h.time}</span>
       </div>
     </li>`).join('');
 }
 
-function resetDrawn() { drawnSet = new Set(); renderTags(); }
+window.resetDrawn = function() { drawnSet = new Set(); renderTags(); };
 
-function clearHistory() {
-  showModal('清除紀錄', '確定要清除所有抽籤紀錄嗎？', () => {
-    history = []; save(); renderHistory();
+window.clearHistory = function() {
+  showModal('清除紀錄', '確定要清除所有抽籤紀錄嗎？', async () => {
+    history = []; await saveHistoryToDb(); renderHistory();
   });
-}
+};
 
-function showModal(title, msg, cb) {
+window.showModal = function(title, msg, cb) {
   document.getElementById('modal-title').textContent = title;
   document.getElementById('modal-msg').textContent = msg;
   document.getElementById('modal-overlay').classList.add('open');
   modalCb = cb;
-}
-function closeModal() { document.getElementById('modal-overlay').classList.remove('open'); modalCb = null; }
-function confirmModal() { if (modalCb) modalCb(); closeModal(); }
+};
+window.closeModal = function() { document.getElementById('modal-overlay').classList.remove('open'); modalCb = null; };
+window.confirmModal = function() { if (modalCb) modalCb(); closeModal(); };
 
-load();
-renderClassList();
-renderHistory();
-if (currentClass) document.getElementById('current-class-label').textContent = currentClass;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function getCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+  return audioCtx;
+}
+function getVol() { return parseInt(document.getElementById('snd-vol').value)/100; }
+
+function playTick() {
+  if (!document.getElementById('snd-enabled').checked || !document.getElementById('snd-tick').checked) return;
+  try {
+    const ctx=getCtx(), o=ctx.createOscillator(), g=ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.frequency.value = 700+Math.random()*500;
+    g.gain.setValueAtTime(0.15*getVol(), ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime+0.06);
+    o.start(); o.stop(ctx.currentTime+0.06);
+  } catch(e){}
+}
+
+function playWin() {
+  if (!document.getElementById('snd-enabled').checked || !document.getElementById('snd-win').checked) return;
+  try {
+    const ctx=getCtx();
+    [523,659,784,1047].forEach((f,i)=>{
+      const o=ctx.createOscillator(), g=ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.type='sine'; o.frequency.value=f;
+      const t=ctx.currentTime+i*0.13;
+      g.gain.setValueAtTime(0,t);
+      g.gain.linearRampToValueAtTime(0.22*getVol(),t+0.04);
+      g.gain.exponentialRampToValueAtTime(0.001,t+0.28);
+      o.start(t); o.stop(t+0.3);
+    });
+  } catch(e){}
+}
+
+window.testSound = function() {
+  if (!document.getElementById('snd-enabled').checked) { showToast('請先開啟音效'); return; }
+  playTick(); setTimeout(playTick,80); setTimeout(playTick,160); setTimeout(playWin,350);
+};
 </script>
 </body>
 </html>
